@@ -1,0 +1,105 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Port Scanner</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Port Scanner</h1>
+
+    <form id="scanForm">
+      <label>Host or IP:</label>
+      <input type="text" name="host" id="host" required placeholder="e.g. 127.0.0.1 or example.com">
+
+      <div class="row">
+        <div>
+          <label>Start port:</label>
+          <input type="number" name="start_port" id="start_port" value="1" min="1" max="65535">
+        </div>
+        <div>
+          <label>End port:</label>
+          <input type="number" name="end_port" id="end_port" value="1024" min="1" max="65535">
+        </div>
+      </div>
+
+      <label class="checkbox">
+        <input type="checkbox" id="use_common"> Use common ports only (fast)
+      </label>
+
+      <button type="submit" id="scanBtn">Scan</button>
+    </form>
+
+    <div class="results" id="results" aria-live="polite">
+      <!-- Progress & results injected here -->
+    </div>
+  </div>
+
+<script>
+const form = document.getElementById('scanForm');
+const resultsDiv = document.getElementById('results');
+const scanBtn = document.getElementById('scanBtn');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  resultsDiv.innerHTML = '';
+
+  const host = document.getElementById('host').value.trim();
+  const start = parseInt(document.getElementById('start_port').value || '1', 10);
+  const end = parseInt(document.getElementById('end_port').value || '1024', 10);
+  const use_common = document.getElementById('use_common').checked;
+
+  if (!host) {
+    resultsDiv.innerHTML = '<p class="error">Please enter a host or IP.</p>';
+    return;
+  }
+
+  scanBtn.disabled = true;
+  resultsDiv.innerHTML = `
+    <div class="loader-row">
+      <div class="spinner" aria-hidden="true"></div>
+      <div><strong>Scanning…</strong><div class="muted">This may take a few seconds depending on range.</div></div>
+    </div>
+  `;
+
+  try {
+    const resp = await fetch('/api/scan', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ host, start_port: start, end_port: end, use_common })
+    });
+
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || 'Scan failed');
+
+    // Use open_ports_info to show port numbers + service names
+    if (data.open_ports_info && data.open_ports_info.length) {
+      resultsDiv.innerHTML = `
+        <h2>Open ports (${data.open_ports_info.length})</h2>
+        <ul class="port-list">
+          ${data.open_ports_info.map(obj => `
+            <li class="port-item open">
+              Port ${obj.port} ${obj.service ? `— ${obj.service}` : ''}
+            </li>
+          `).join('')}
+        </ul>
+        <p class="muted">Scanned: ${data.scanned_count} ports in ${data.duration_seconds}s</p>
+      `;
+    } else {
+      resultsDiv.innerHTML = `
+        <h2>No open ports found</h2>
+        <p class="muted">Scanned: ${data.scanned_count} ports in ${data.duration_seconds}s</p>
+      `;
+    }
+  } catch (err) {
+    resultsDiv.innerHTML = `<p class="error">${err.message}</p>`;
+  } finally {
+    scanBtn.disabled = false;
+  }
+});
+</script>
+
+</body>
+</html>
+

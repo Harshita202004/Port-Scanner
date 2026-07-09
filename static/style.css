@@ -1,0 +1,90 @@
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #f0f4f8;
+  color: #333;
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 760px;
+  margin: 30px auto;
+  background-color: #ffffff;
+  padding: 26px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 18px;
+  color: #1e3a8a;
+  font-size: 28px;
+}
+
+form label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #1e40af;
+}
+
+input[type=text], input[type=number] {
+  width: 100%;
+  padding: 10px;
+  margin-top: 4px;
+  margin-bottom: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+
+input[type=text]:focus, input[type=number]:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 8px rgba(59,130,246,0.18);
+  outline: none;
+}
+
+.row { display:flex; gap:12px; }
+.row > div { flex:1; }
+
+.checkbox { display:flex; align-items:center; gap:8px; margin:8px 0 16px; color:#374151; }
+.checkbox input { transform:scale(1.06); }
+
+button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background-color: #3b82f6;
+  color: white;
+  font-weight: 700;
+  font-size: 15px;
+  transition: background 0.18s, transform 0.06s;
+}
+
+button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+button:hover:not(:disabled) { background-color: #2563eb; transform: translateY(-1px); }
+
+.results { margin-top: 22px; }
+
+.loader-row { display:flex; gap:14px; align-items:center; padding:12px 0; }
+.spinner {
+  width:28px; height:28px; border-radius:50%;
+  border:3px solid rgba(0,0,0,0.08);
+  border-top-color: rgba(59,130,246,0.9);
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.port-list { list-style:none; padding:0; margin-top:8px; }
+.port-item {
+  padding:10px 12px; margin-bottom:8px; border-radius:8px;
+  display:flex; align-items:center; font-weight:600;
+}
+.port-item.open { background:#d1fae5; color:#065f46; }
+
+.muted { color:#6b7280; font-size:15px; margin-top:6px; }
+.error { color:#b91c1c; font-weight:700; margin-top:8px; }
+
